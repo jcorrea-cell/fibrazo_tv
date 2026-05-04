@@ -218,6 +218,14 @@ tbody td:first-child { text-align:left; padding-left:28px; font-weight:600; colo
 .price-premium { color:var(--purple); }
 .price-na      { color:var(--muted); font-size:11px; font-weight:400; }
 
+.info-banner {
+  margin:0; padding:12px 28px; font-size:12px; font-weight:500; line-height:1.5;
+  border-bottom:1px solid var(--border);
+}
+.banner-purple { background:rgba(188,102,255,0.08); color:#c890ff; border-left:3px solid var(--purple); }
+.banner-green  { background:rgba(67,255,165,0.06);  color:var(--green);  border-left:3px solid var(--green); }
+.info-banner strong { font-weight:700; }
+
 .saving-pill {
   display:inline-block; padding:3px 10px; border-radius:100px;
   font-size:10px; font-weight:700; background:rgba(67,255,165,0.12); color:var(--green);
@@ -766,7 +774,7 @@ footer .f-right { display:flex; gap:8px; }
         <span class="ch-badge">💳 Epayco</span>
       </div>
     </div>
-    <div id="tableContainer"></div>
+    <div id="tableBanners"></div><div id="tableContainer"></div>
   </div>
 
   <!-- BAR CHART -->
@@ -851,15 +859,16 @@ const DATA = {
   b400_prem: {
     label:'Bundle TV Digital 400MB · Premium',
     color:'var(--purple)',
-    internet: {1:2800,2:5600,7:17000,10:23000,15:34000,30:59000},
-    prices: {1:4300,2:8100,7:23500,10:31000,15:45500,30:79000},
-    saving: {1:0,2:0,7:500,10:1000,15:1000,30:3000},
-    instala: {15:31500, 30:50000},
+    internet: {30:59000},
+    prices: {30:79000},
+    saving: {30:3000},
+    instala: {30:50000},
     hasInstala: true,
     canal:'Nequi / Epayco',
     tipo:'bundle',
     plan:'premium',
     speed:400,
+    premiumNote:'Solo disponible en recarga de 30 días',
   },
   b600_bas: {
     label:'Bundle TV Digital 600MB · Básica',
@@ -886,6 +895,7 @@ const DATA = {
     tipo:'bundle',
     plan:'premium',
     speed:600,
+    premiumNote:'Solo disponible en recarga de 30 días',
   },
   box400_bas: {
     label:'Bundle TV Box 400MB · Básica',
@@ -912,6 +922,7 @@ const DATA = {
     tipo:'box',
     plan:'premium',
     speed:400,
+    premiumNote:'Solo disponible en recarga de 30 días',
   },
   box600_bas: {
     label:'Bundle TV Box 600MB · Básica',
@@ -938,6 +949,7 @@ const DATA = {
     tipo:'box',
     plan:'premium',
     speed:600,
+    premiumNote:'Solo disponible en recarga de 30 días',
   },
 };
 
@@ -972,6 +984,19 @@ function renderTable() {
   const d = DATA[keys[0]];
   document.getElementById('tableTitle').textContent =
     keys.map(k => DATA[k].label).join(' vs. ');
+
+  // Premium note banner
+  const isPremiumOnly = keys.length === 1 && DATA[keys[0]].premiumNote;
+  const isAddon = keys.some(k => DATA[k].tipo === 'tv-digital-addon');
+
+  let bannerHtml = '';
+  if (isPremiumOnly) {
+    bannerHtml += `<div class="info-banner banner-purple">⭐ Plan Premium: solo disponible en recarga de <strong>30 días</strong>. No se ofrecen recargas fraccionadas.</div>`;
+  }
+  if (isAddon) {
+    bannerHtml += `<div class="info-banner banner-green">ℹ️ El TV Digital Add-On se suma al plan de internet Fibrazo activo del usuario (400MB o 600MB). <strong>No incluye internet.</strong></div>`;
+  }
+  document.getElementById('tableBanners').innerHTML = bannerHtml;
 
   const availDays = keys.length === 1
     ? Object.keys(d.prices).map(Number)
